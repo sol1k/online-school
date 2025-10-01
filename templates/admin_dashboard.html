@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Панель администратора</h2>
+
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-body">
+                <h5 class="card-title">{{ teachers.count }}</h5>
+                <p class="card-text">Учителей</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-body">
+                <h5 class="card-title">{{ students.count }}</h5>
+                <p class="card-text">Учеников</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-body">
+                <h5 class="card-title">{{ courses.count }}</h5>
+                <p class="card-text">Курсов</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Создать пользователя</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create_user">
+                    <div class="mb-2">
+                        <input type="text" name="username" class="form-control" placeholder="Логин" required>
+                    </div>
+                    <div class="mb-2">
+                        <input type="text" name="first_name" class="form-control" placeholder="Имя" required>
+                    </div>
+                    <div class="mb-2">
+                        <input type="text" name="last_name" class="form-control" placeholder="Фамилия" required>
+                    </div>
+                    <div class="mb-2">
+                        <input type="email" name="email" class="form-control" placeholder="Email">
+                    </div>
+                    <div class="mb-2">
+                        <select name="role" class="form-control" required>
+                            <option value="teacher">Учитель</option>
+                            <option value="student">Ученик</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Создать</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Создать предмет</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create_subject">
+                    <div class="mb-2">
+                        <input type="text" name="name" class="form-control" placeholder="Название предмета" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Создать</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Создать курс</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create_course">
+                    <div class="mb-2">
+                        <input type="text" name="name" class="form-control" placeholder="Название курса" required>
+                    </div>
+                    <div class="mb-2">
+                        <select name="subject" class="form-control" required>
+                            <option value="">Выберите предмет</option>
+                            {% for subject in subjects %}
+                            <option value="{{ subject.id }}">{{ subject.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <select name="teacher" class="form-control" required>
+                            <option value="">Выберите учителя</option>
+                            {% for teacher in teachers %}
+                            <option value="{{ teacher.id }}">{{ teacher.get_full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Создать</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Добавить ученика в курс</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="assign_student">
+                    <div class="mb-2">
+                        <select name="course" class="form-control" required>
+                            <option value="">Выберите курс</option>
+                            {% for course in courses %}
+                            <option value="{{ course.id }}">{{ course.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <select name="student" class="form-control" required>
+                            <option value="">Выберите ученика</option>
+                            {% for student in students %}
+                            <option value="{{ student.id }}">{{ student.get_full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Добавить занятие в расписание</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_schedule">
+                    <div class="mb-2">
+                        <select name="course" class="form-control" required>
+                            <option value="">Выберите курс</option>
+                            {% for course in courses %}
+                            <option value="{{ course.id }}">{{ course.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <input type="date" name="date" class="form-control" required>
+                    </div>
+                    <div class="mb-2">
+                        <input type="time" name="start_time" class="form-control" required>
+                    </div>
+                    <div class="mb-2">
+                        <input type="time" name="end_time" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Загрузить материал</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="upload_material">
+                    <div class="mb-2">
+                        <select name="course" class="form-control" required>
+                            <option value="">Выберите курс</option>
+                            {% for course in courses %}
+                            <option value="{{ course.id }}">{{ course.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <input type="text" name="title" class="form-control" placeholder="Название материала" required>
+                    </div>
+                    <div class="mb-2">
+                        <input type="file" name="file" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Загрузить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

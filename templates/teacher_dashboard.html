@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Панель учителя</h2>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Мои курсы</h5>
+            </div>
+            <div class="card-body">
+                {% for course in courses %}
+                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                    <div>
+                        <strong>{{ course.name }}</strong><br>
+                        <small class="text-muted">{{ course.subject.name }}</small>
+                    </div>
+                    <span class="badge bg-primary">{{ course.students.count }} учеников</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Мои ученики</h5>
+            </div>
+            <div class="card-body">
+                {% for student in students %}
+                <div class="border-bottom py-2">
+                    <strong>{{ student.get_full_name }}</strong><br>
+                    <small class="text-muted">Логин: {{ student.username }}</small><br>
+                    {% if student.email %}<small class="text-muted">Email: {{ student.email }}</small>{% endif %}
+                    {% if student.phone %}<small class="text-muted">Телефон: {{ student.phone }}</small>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Расписание на неделю ({{ week_start|date:"d.m" }} - {{ week_end|date:"d.m.Y" }})</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Дата</th>
+                                <th>День</th>
+                                <th>Время</th>
+                                <th>Курс</th>
+                                <th>Материалы</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in schedule %}
+                            <tr>
+                                <td>{{ item.date|date:"d.m.Y" }}</td>
+                                <td>{{ item.date|date:"l" }}</td>
+                                <td>{{ item.start_time }} - {{ item.end_time }}</td>
+                                <td>{{ item.course.name }}</td>
+                                <td>
+                                    {% for material in item.course.materials.all %}
+                                    <a href="{% url 'download_material' material.id %}" class="btn btn-sm btn-outline-primary">
+                                        {{ material.title }}
+                                    </a>
+                                    {% endfor %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

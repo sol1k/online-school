@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Панель ученика</h2>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Мои курсы и учителя</h5>
+            </div>
+            <div class="card-body">
+                {% for course in courses %}
+                <div class="border-bottom py-2">
+                    <strong>{{ course.name }}</strong><br>
+                    <small class="text-muted">Предмет: {{ course.subject.name }}</small><br>
+                    <small class="text-muted">Учитель: {{ course.teacher.get_full_name }}</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Мое расписание на неделю ({{ week_start|date:"d.m" }} - {{ week_end|date:"d.m.Y" }})</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Дата</th>
+                                <th>День</th>
+                                <th>Время</th>
+                                <th>Курс</th>
+                                <th>Учитель</th>
+                                <th>Материалы</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in schedule %}
+                            <tr>
+                                <td>{{ item.date|date:"d.m.Y" }}</td>
+                                <td>{{ item.date|date:"l" }}</td>
+                                <td>{{ item.start_time }} - {{ item.end_time }}</td>
+                                <td>{{ item.course.name }}</td>
+                                <td>{{ item.course.teacher.get_full_name }}</td>
+                                <td>
+                                    {% for material in item.course.materials.all %}
+                                    <a href="{% url 'download_material' material.id %}" class="btn btn-sm btn-outline-primary">
+                                        {{ material.title }}
+                                    </a>
+                                    {% endfor %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
